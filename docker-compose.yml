@@ -1,0 +1,39 @@
+services:
+  opensearch:
+    image: opensearchproject/opensearch:2.9.0
+    container_name: opensearch
+    environment:
+      - discovery.type=single-node
+      - 'OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m'
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    ports:
+      - 9200:9200
+      - 9600:9600
+    volumes:
+      - opensearch-data:/usr/share/opensearch/data
+
+  dashboards:
+    image: opensearchproject/opensearch-dashboards:2.9.0
+    container_name: dashboards
+    environment:
+      - OPENSEARCH_HOSTS=https://opensearch:9200
+    ports:
+      - 5601:5601
+    depends_on:
+      - opensearch
+
+  ingestion_api:
+    build: ./ingestion_api
+    container_name: ingestion_api
+    environment:
+      - OPENSEARCH_URL=https://opensearch:9200
+    ports:
+      - 8080:8080
+    depends_on:
+      - opensearch
+
+volumes:
+  opensearch-data:
